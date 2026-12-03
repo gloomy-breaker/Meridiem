@@ -2422,20 +2422,33 @@ function notify(text: string): void {
 
 // ---- theme / fonts ----
 let themeId = 'octarineDark'
+let colorScheme: 'auto' | 'light' | 'dark' = 'auto'
+let preferredDarkTheme = 'octarineDark'
+let preferredLightTheme = 'warmPaperLight'
 function syncThemeSelect(): void {
   const el = document.getElementById('theme-select') as HTMLSelectElement | null
   if (el) el.value = themeId
 }
 
 function setTheme(id: string): void {
-  const theme = applyTheme(id)
-  // The picker remembers the user's choice (including "system"), while the
-  // editors need the concrete light/dark palette that was resolved.
-  themeId = getTheme(id).id
+  const resolvedId = id === 'system'
+    ? (window.matchMedia('(prefers-color-scheme: dark)').matches ? preferredDarkTheme : preferredLightTheme)
+    : id
+  const theme = applyTheme(resolvedId)
+  // Keep the selected palette concrete so the editors and shell share its
+  // resolved light/dark appearance.
+  themeId = getTheme(resolvedId).id
+  if (theme.kind === 'dark') {
+    preferredDarkTheme = themeId
+    if (colorScheme === 'light') colorScheme = 'dark'
+  } else {
+    preferredLightTheme = themeId
+    if (colorScheme === 'dark') colorScheme = 'light'
+  }
   codeEditor.setTheme(theme.kind)
   textEditor?.setTheme(theme.kind)
   syncThemeSelect()
-  void window.api.setSettings('theme', themeId)
+  void window.api.setSettingsMany({ theme: themeId, colorScheme, preferredDarkTheme, preferredLightTheme })
 }
 function cycleTheme(): void {
   setTheme(nextTheme(themeId).id)
@@ -4814,11 +4827,20 @@ async function init(): Promise<void> {
     const v = settings[key]
     return v === undefined || v === null ? fallback : (v as T)
   }
-  const savedTheme = res.theme ?? 'octarineDark'
+  colorScheme = setting<'auto' | 'light' | 'dark'>('colorScheme', 'auto')
+  preferredDarkTheme = setting('preferredDarkTheme', 'octarineDark')
+  preferredLightTheme = setting('preferredLightTheme', 'warmPaperLight')
+  const savedTheme = colorScheme === 'light'
+    ? preferredLightTheme
+    : colorScheme === 'dark'
+      ? preferredDarkTheme
+      : (window.matchMedia('(prefers-color-scheme: dark)').matches ? preferredDarkTheme : preferredLightTheme)
   setTheme(savedTheme)
+  document.documentElement.dataset.interfaceStyle = setting<'classic' | 'glass'>('interfaceStyle', 'classic')
+  document.documentElement.dataset.layout = setting<'left' | 'right' | 'compact' | 'top'>('workspaceLayout', 'left')
   // "Follow macOS System" must follow live, not only at launch.
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', () => {
-    if (themeId === 'system') setTheme('system')
+    if (colorScheme === 'auto') setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? preferredDarkTheme : preferredLightTheme)
   })
   applyPreviewFont(res.previewFont ?? 'default')
   applyRenderSize(setting('renderFontSize', 'm'))
@@ -5101,6 +5123,7 @@ async function init(): Promise<void> {
       void agentApi.harnessChanged()
     },
     onThemeChange: (id) => setTheme(id),
+    onColorSchemeChange: (scheme) => { colorScheme = scheme },
     onFontChange: (id) => applyPreviewFont(id),
     onCountModeChange: (mode) => setCountMode(mode)
   })

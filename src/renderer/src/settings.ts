@@ -57,6 +57,7 @@ interface SettingsOpts {
   onAgentSettingsChanged: () => void
   onHarnessChanged: (harness: string) => void
   onThemeChange: (id: string) => void
+  onColorSchemeChange: (scheme: 'auto' | 'light' | 'dark') => void
   onFontChange: (id: string) => void
   /** Which unit the page footer counts in. */
   onCountModeChange: (mode: 'words' | 'asian') => void
@@ -136,34 +137,104 @@ export function setupSettings(opts: SettingsOpts): { show: () => void; close: ()
 
   // ---- theme preset grid -------------------------------------------------
   const presetHost = document.getElementById('settings-theme-presets')
+  let appearanceSettings: {
+    colorScheme: 'auto' | 'light' | 'dark'
+    preferredDarkTheme: string
+    preferredLightTheme: string
+    interfaceStyle: 'classic' | 'glass'
+    workspaceLayout: 'left' | 'right' | 'compact' | 'top'
+  } = { colorScheme: 'auto', preferredDarkTheme: 'octarineDark', preferredLightTheme: 'warmPaperLight', interfaceStyle: 'classic', workspaceLayout: 'left' }
+  function syncAppearanceCards(): void {
+    document.querySelectorAll<HTMLElement>('[data-scheme]').forEach((el) => el.classList.toggle('is-active', el.dataset.scheme === appearanceSettings.colorScheme))
+    document.querySelectorAll<HTMLElement>('[data-style]').forEach((el) => el.classList.toggle('is-active', el.dataset.style === appearanceSettings.interfaceStyle))
+    document.querySelectorAll<HTMLElement>('[data-layout-choice]').forEach((el) => el.classList.toggle('is-active', el.dataset.layoutChoice === appearanceSettings.workspaceLayout))
+    document.documentElement.dataset.interfaceStyle = appearanceSettings.interfaceStyle
+    document.documentElement.dataset.layout = appearanceSettings.workspaceLayout
+  }
   function paintPresets(): void {
     if (!presetHost) return
     presetHost.replaceChildren()
-    for (const theme of THEMES) {
+    for (const theme of THEMES.filter((item) => item.kind !== 'system')) {
       const card = document.createElement('button')
       card.type = 'button'
       card.className = 'theme-preset' + (theme.id === themeSelect.value ? ' is-active' : '')
-      const swatch = document.createElement('span')
-      swatch.className = 'theme-swatch'
       const vars = theme.vars
-      swatch.style.background = vars['--bg'] ?? 'transparent'
-      const dot = document.createElement('span')
-      dot.className = 'theme-swatch-dot'
-      dot.style.background = vars['--accent'] ?? 'currentColor'
-      swatch.appendChild(dot)
+      const preview = document.createElement('span')
+      preview.className = 'theme-preview'
+      preview.style.setProperty('--preview-canvas', vars['--bg'] ?? '#141414')
+      preview.style.setProperty('--preview-sidebar', vars['--sidebar-bg'] ?? vars['--bg'] ?? '#141414')
+      preview.style.setProperty('--preview-border', vars['--hairline'] ?? vars['--border'] ?? '#333')
+      preview.style.setProperty('--preview-text', vars['--text'] ?? '#eee')
+      preview.style.setProperty('--preview-accent', vars['--accent'] ?? '#d97742')
+      const side = document.createElement('i')
+      const paper = document.createElement('b')
+      preview.append(side, paper)
+      const typography = document.createElement('span')
+      typography.className = 'theme-type-sample'
+      typography.innerHTML = '<b>Aa</b><i></i>'
+      typography.style.color = vars['--text'] ?? '#eee'
+      typography.querySelector('i')!.setAttribute('style', `background:${vars['--accent'] ?? '#d97742'}`)
+      const swatches = document.createElement('span')
+      swatches.className = 'theme-chevron-swatches'
+      const derived = [vars['--danger'] ?? '#d86d62', vars['--warn'] ?? '#d6ad50', vars['--ok'] ?? '#73a86e', vars['--md-link'] ?? '#55b6bd', vars['--accent'] ?? '#8aaee0', vars['--accent'] ?? '#ad86c7', vars['--accent'] ?? '#d97742']
+      for (const color of theme.swatches ?? derived) {
+        const chevron = document.createElement('i')
+        chevron.style.background = color
+        swatches.appendChild(chevron)
+      }
       const label = document.createElement('span')
       label.className = 'theme-preset-label'
       label.textContent = theme.label
-      card.append(swatch, label)
+      const badge = document.createElement('span')
+      badge.className = 'theme-check'
+      badge.setAttribute('aria-hidden', 'true')
+      badge.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.2 3 3 6-6.2"/></svg>'
+      card.append(preview, typography, swatches, badge, label)
       card.addEventListener('click', () => {
         themeSelect.value = theme.id
+        if (theme.kind === 'dark') {
+          appearanceSettings.preferredDarkTheme = theme.id
+          if (appearanceSettings.colorScheme === 'light') appearanceSettings.colorScheme = 'dark'
+        } else {
+          appearanceSettings.preferredLightTheme = theme.id
+          if (appearanceSettings.colorScheme === 'dark') appearanceSettings.colorScheme = 'light'
+        }
+        opts.onColorSchemeChange(appearanceSettings.colorScheme)
         void window.api.setSettings('theme', theme.id)
+        void window.api.setAppearanceSettings(appearanceSettings)
         opts.onThemeChange(theme.id)
+        syncAppearanceCards()
         paintPresets()
       })
       presetHost.appendChild(card)
     }
   }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-scheme]').forEach((button) => button.addEventListener('click', () => {
+    const scheme = button.dataset.scheme as 'auto' | 'light' | 'dark'
+    appearanceSettings.colorScheme = scheme
+    opts.onColorSchemeChange(scheme)
+    const themeId = scheme === 'light' ? appearanceSettings.preferredLightTheme : scheme === 'dark' ? appearanceSettings.preferredDarkTheme : (window.matchMedia('(prefers-color-scheme: dark)').matches ? appearanceSettings.preferredDarkTheme : appearanceSettings.preferredLightTheme)
+    themeSelect.value = themeId
+    void window.api.setSettings('theme', themeId)
+    void window.api.setAppearanceSettings({ colorScheme: scheme })
+    opts.onThemeChange(themeId)
+    syncAppearanceCards()
+    paintPresets()
+  }))
+  document.querySelectorAll<HTMLButtonElement>('[data-style]').forEach((button) => button.addEventListener('click', () => {
+    appearanceSettings.interfaceStyle = button.dataset.style as 'classic' | 'glass'
+    void window.api.setAppearanceSettings({ interfaceStyle: appearanceSettings.interfaceStyle })
+    syncAppearanceCards()
+  }))
+  document.querySelectorAll<HTMLButtonElement>('[data-layout-choice]').forEach((button) => button.addEventListener('click', () => {
+    appearanceSettings.workspaceLayout = button.dataset.layoutChoice as 'left' | 'right' | 'compact' | 'top'
+    void window.api.setAppearanceSettings({ workspaceLayout: appearanceSettings.workspaceLayout })
+    syncAppearanceCards()
+  }))
+  const presetScroller = presetHost as HTMLElement | null
+  document.getElementById('theme-scroll-left')?.addEventListener('click', () => presetScroller?.scrollBy({ left: -360, behavior: 'smooth' }))
+  document.getElementById('theme-scroll-right')?.addEventListener('click', () => presetScroller?.scrollBy({ left: 360, behavior: 'smooth' }))
 
   // ---- keybinds ----------------------------------------------------------
   const keybindHost = document.getElementById('settings-keybinds')
@@ -832,7 +903,16 @@ export function setupSettings(opts: SettingsOpts): { show: () => void; close: ()
   async function load(): Promise<void> {
     const w = (await window.api.wsGet()).workspace
     workspacePathEl.textContent = w ?? 'No workspace'
-    themeSelect.value = ((await window.api.getSettings('theme')) as string) || 'system'
+    const [all, appearance] = await Promise.all([window.api.getSettingsAll(), window.api.getAppearanceSettings()])
+    appearanceSettings = {
+      colorScheme: appearance.colorScheme ?? 'auto',
+      preferredDarkTheme: appearance.preferredDarkTheme ?? 'octarineDark',
+      preferredLightTheme: appearance.preferredLightTheme ?? 'warmPaperLight',
+      interfaceStyle: appearance.interfaceStyle ?? 'classic',
+      workspaceLayout: appearance.workspaceLayout ?? 'left'
+    }
+    themeSelect.value = ((all.theme as string) || appearanceSettings.preferredDarkTheme)
+    syncAppearanceCards()
     paintPresets()
     renderKeybinds()
     fillFontSelect(fontSelect, (await window.api.getSettings('previewFont')) as string | undefined)

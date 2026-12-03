@@ -12,6 +12,31 @@ about writing rather than about chrome. The goal is not decoration. It is a
 surface that disappears while you read and write, and becomes keyboard-fast when
 you need to navigate.
 
+## Appearance & Theme Customizer
+
+Settings (`⌘,`) → Appearance keeps the five Meridiem palettes and adds a
+horizontal catalog of Rex-inspired terminal palettes. Each card previews the
+sidebar, canvas, accent typography, and seven terminal-color swatches. The
+scheme cards remember separate preferred light and dark themes; Auto follows
+the operating-system appearance and updates the active palette when that
+setting changes. Interface style switches between solid Classic surfaces and
+Glass surfaces. Glass applies blur to chrome backgrounds only; document text,
+KaTeX, and read-only `.qz` exam content remain on opaque theme surfaces.
+
+The Rex installation available during implementation contained
+`SuperDesignTokens.bundle/Contents/Resources/themes.json`, not Ghostty theme
+files. Its catalog did not include 15 of the requested names. Abyssal Trench,
+Cobalt Foundry, Midnight Tundra, and Petrol Lagoon use the exact bundled
+background, foreground, selection, and ANSI values. The other requested labels
+have stable local palette definitions pending a Rex release containing their
+source palettes. All theme tokens are converted into Meridiem's semantic
+surface, text, border, accent, and editor tokens.
+
+Workspace layouts are selected independently from the seven sidebar modes.
+Left is the default; Right docks the sidebar on the opposite edge, Compact
+reduces it to a narrow rail, and Top moves navigation into a horizontal strip.
+These choices do not change page content or `.qz` files.
+
 ## The brief
 
 A school year is long, and the app is open all day next to a browser. It should

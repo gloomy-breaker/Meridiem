@@ -24,7 +24,7 @@ import {
   type ProviderConfig
 } from './providers'
 import { settingsStore, type WorkspaceEntry } from './store'
-import { themeBackground, themeKind } from './theme-meta'
+import { themeBackground } from './theme-meta'
 import {
   closeVaultSession,
   createVault,
@@ -183,7 +183,16 @@ async function createWindow(): Promise<BrowserWindow> {
   // Paint the window in the user's own theme background from the very first
   // frame — a dark-theme user used to get a white flash on every launch.
   const theme = settingsStore.get('theme') as string | undefined
-  nativeTheme.themeSource = themeKind(theme)
+  const scheme = settingsStore.get('colorScheme')
+  const preferred = scheme === 'light'
+    ? settingsStore.get('preferredLightTheme')
+    : scheme === 'dark'
+      ? settingsStore.get('preferredDarkTheme')
+      : nativeTheme.shouldUseDarkColors
+        ? settingsStore.get('preferredDarkTheme')
+        : settingsStore.get('preferredLightTheme')
+  nativeTheme.themeSource = scheme === 'auto' || !scheme ? 'system' : scheme
+  const glass = settingsStore.get('interfaceStyle') === 'glass'
   const win = new BrowserWindow({
     width: 1440,
     height: 920,
@@ -200,7 +209,10 @@ async function createWindow(): Promise<BrowserWindow> {
     // columns is the drag handle — see the app-region rules in styles.css.
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 16, y: 12 },
-    backgroundColor: themeBackground(theme),
+    backgroundColor: themeBackground(preferred ?? theme),
+    ...(process.platform === 'darwin'
+      ? { ...(glass ? { vibrancy: 'under-window' as const } : {}), visualEffectState: 'active' as const }
+      : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,
@@ -1644,12 +1656,53 @@ app.whenReady().then(() => {
   })
 
   ipcMain.handle('settings:get', (_e, key: string) => settingsStore.get(key as never))
+  ipcMain.handle('appearance:get', () => {
+    const all = settingsStore.getAll()
+    return {
+      colorScheme: all.colorScheme,
+      preferredDarkTheme: all.preferredDarkTheme,
+      preferredLightTheme: all.preferredLightTheme,
+      interfaceStyle: all.interfaceStyle,
+      workspaceLayout: all.workspaceLayout
+    }
+  })
+  ipcMain.handle('appearance:set', (_e, patch: Record<string, unknown>) => {
+    const allowed = ['colorScheme', 'preferredDarkTheme', 'preferredLightTheme', 'interfaceStyle', 'workspaceLayout']
+    const clean = Object.fromEntries(Object.entries(patch).filter(([key]) => allowed.includes(key)))
+    settingsStore.setMany(clean as never)
+    if (clean.colorScheme === 'auto' || clean.colorScheme === 'light' || clean.colorScheme === 'dark') {
+      nativeTheme.themeSource = clean.colorScheme === 'auto' ? 'system' : clean.colorScheme
+    }
+    if (clean.interfaceStyle === 'glass' || clean.interfaceStyle === 'classic') {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (process.platform === 'darwin') win.setVibrancy(clean.interfaceStyle === 'glass' ? 'under-window' : null)
+      }
+    }
+  })
   ipcMain.handle('settings:getAll', () => settingsStore.getAll())
   ipcMain.handle('settings:set', (_e, key: string, value: unknown) => {
     settingsStore.set(key as never, value as never)
+    if (key === 'colorScheme' && (value === 'auto' || value === 'light' || value === 'dark')) {
+      nativeTheme.themeSource = value === 'auto' ? 'system' : value
+    }
+    if (key === 'interfaceStyle') {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (process.platform === 'darwin') win.setVibrancy(value === 'glass' ? 'under-window' : null)
+        win.webContents.send('appearance:interface-style', value)
+      }
+    }
   })
   ipcMain.handle('settings:setMany', (_e, patch: Record<string, unknown>) => {
     settingsStore.setMany(patch as never)
+    if (patch.colorScheme === 'auto' || patch.colorScheme === 'light' || patch.colorScheme === 'dark') {
+      nativeTheme.themeSource = patch.colorScheme === 'auto' ? 'system' : patch.colorScheme
+    }
+    if (patch.interfaceStyle === 'glass' || patch.interfaceStyle === 'classic') {
+      for (const win of BrowserWindow.getAllWindows()) {
+        if (process.platform === 'darwin') win.setVibrancy(patch.interfaceStyle === 'glass' ? 'under-window' : null)
+        win.webContents.send('appearance:interface-style', patch.interfaceStyle)
+      }
+    }
   })
 
   void createWindow().then((w) => {

@@ -66,6 +66,14 @@ export interface PagePrintPayload {
   docTitle?: string
 }
 
+export interface AppearanceSettings {
+  colorScheme: 'auto' | 'light' | 'dark'
+  preferredDarkTheme: string
+  preferredLightTheme: string
+  interfaceStyle: 'classic' | 'glass'
+  workspaceLayout: 'left' | 'right' | 'compact' | 'top'
+}
+
 export interface AgentSettings {
   provider: string
   model: string
@@ -224,6 +232,8 @@ export interface Api {
   getSettingsAll: () => Promise<Record<string, unknown>>
   setSettings: (key: string, value: unknown) => Promise<void>
   setSettingsMany: (patch: Record<string, unknown>) => Promise<void>
+  getAppearanceSettings: () => Promise<AppearanceSettings>
+  setAppearanceSettings: (patch: Partial<AppearanceSettings>) => Promise<void>
   onMenuAction: (callback: (action: string) => void) => () => void
   onPageMoved: (
     fn: (moves: { from: string; to: string; fromDir?: string; toDir?: string }[]) => void

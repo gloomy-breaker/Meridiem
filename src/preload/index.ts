@@ -1,5 +1,13 @@
 import { contextBridge, ipcRenderer, webUtils } from 'electron'
 
+type AppearanceSettings = {
+  colorScheme: 'auto' | 'light' | 'dark'
+  preferredDarkTheme: string
+  preferredLightTheme: string
+  interfaceStyle: 'classic' | 'glass'
+  workspaceLayout: 'left' | 'right' | 'compact' | 'top'
+}
+
 export interface WorkspaceChild {
   name: string
   path: string
@@ -254,6 +262,8 @@ const api = {
   getSettings: <K extends string>(key: K): Promise<unknown> => ipcRenderer.invoke('settings:get', key),
   /** Whole settings object in one round trip (boot reads ~20 keys). */
   getSettingsAll: (): Promise<Record<string, unknown>> => ipcRenderer.invoke('settings:getAll'),
+  getAppearanceSettings: (): Promise<AppearanceSettings> => ipcRenderer.invoke('appearance:get'),
+  setAppearanceSettings: (patch: Partial<AppearanceSettings>): Promise<void> => ipcRenderer.invoke('appearance:set', patch),
   setSettings: (key: string, value: unknown): Promise<void> => ipcRenderer.invoke('settings:set', key, value),
   /** Several keys in one write (e.g. openTabs + activeTab). */
   setSettingsMany: (patch: Record<string, unknown>): Promise<void> =>
