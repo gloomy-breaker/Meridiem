@@ -2873,6 +2873,8 @@ export function createRichEditor(
       empty.textContent = 'No results'
       menuEl.appendChild(empty)
     }
+    const activeItem = menuEl.querySelector<HTMLElement>('.slash-item.active')
+    activeItem?.scrollIntoView({ block: 'nearest' })
     menuEl.hidden = false
 
     const coords = editor.view.coordsAtPos(Math.min(det.end, editor.state.doc.content.size))
