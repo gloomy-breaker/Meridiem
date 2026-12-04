@@ -9849,8 +9849,6 @@ body {
 }
 .settings-tab:hover { background: var(--elevated); color: var(--text); }
 .settings-tab.is-active { background: var(--accent-soft); color: var(--text); font-weight: 550; }
-.settings-nav-foot { margin-top: auto; padding: 10px 4px 0; }
-
 .settings-content {
   flex: 1 1 auto;
   min-width: 0;
