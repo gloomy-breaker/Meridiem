@@ -70,8 +70,6 @@ export interface AppearanceSettings {
   colorScheme: 'auto' | 'light' | 'dark'
   preferredDarkTheme: string
   preferredLightTheme: string
-  interfaceStyle: 'classic' | 'glass'
-  workspaceLayout: 'left' | 'right' | 'compact' | 'top'
 }
 
 export interface AgentSettings {

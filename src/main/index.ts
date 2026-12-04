@@ -192,7 +192,6 @@ async function createWindow(): Promise<BrowserWindow> {
         ? settingsStore.get('preferredDarkTheme')
         : settingsStore.get('preferredLightTheme')
   nativeTheme.themeSource = scheme === 'auto' || !scheme ? 'system' : scheme
-  const glass = settingsStore.get('interfaceStyle') === 'glass'
   const win = new BrowserWindow({
     width: 1440,
     height: 920,
@@ -210,9 +209,6 @@ async function createWindow(): Promise<BrowserWindow> {
     titleBarStyle: 'hiddenInset',
     trafficLightPosition: { x: 16, y: 12 },
     backgroundColor: themeBackground(preferred ?? theme),
-    ...(process.platform === 'darwin'
-      ? { ...(glass ? { vibrancy: 'under-window' as const } : {}), visualEffectState: 'active' as const }
-      : {}),
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       sandbox: false,
@@ -1661,22 +1657,15 @@ app.whenReady().then(() => {
     return {
       colorScheme: all.colorScheme,
       preferredDarkTheme: all.preferredDarkTheme,
-      preferredLightTheme: all.preferredLightTheme,
-      interfaceStyle: all.interfaceStyle,
-      workspaceLayout: all.workspaceLayout
+      preferredLightTheme: all.preferredLightTheme
     }
   })
   ipcMain.handle('appearance:set', (_e, patch: Record<string, unknown>) => {
-    const allowed = ['colorScheme', 'preferredDarkTheme', 'preferredLightTheme', 'interfaceStyle', 'workspaceLayout']
+    const allowed = ['colorScheme', 'preferredDarkTheme', 'preferredLightTheme']
     const clean = Object.fromEntries(Object.entries(patch).filter(([key]) => allowed.includes(key)))
     settingsStore.setMany(clean as never)
     if (clean.colorScheme === 'auto' || clean.colorScheme === 'light' || clean.colorScheme === 'dark') {
       nativeTheme.themeSource = clean.colorScheme === 'auto' ? 'system' : clean.colorScheme
-    }
-    if (clean.interfaceStyle === 'glass' || clean.interfaceStyle === 'classic') {
-      for (const win of BrowserWindow.getAllWindows()) {
-        if (process.platform === 'darwin') win.setVibrancy(clean.interfaceStyle === 'glass' ? 'under-window' : null)
-      }
     }
   })
   ipcMain.handle('settings:getAll', () => settingsStore.getAll())
@@ -1685,23 +1674,11 @@ app.whenReady().then(() => {
     if (key === 'colorScheme' && (value === 'auto' || value === 'light' || value === 'dark')) {
       nativeTheme.themeSource = value === 'auto' ? 'system' : value
     }
-    if (key === 'interfaceStyle') {
-      for (const win of BrowserWindow.getAllWindows()) {
-        if (process.platform === 'darwin') win.setVibrancy(value === 'glass' ? 'under-window' : null)
-        win.webContents.send('appearance:interface-style', value)
-      }
-    }
   })
   ipcMain.handle('settings:setMany', (_e, patch: Record<string, unknown>) => {
     settingsStore.setMany(patch as never)
     if (patch.colorScheme === 'auto' || patch.colorScheme === 'light' || patch.colorScheme === 'dark') {
       nativeTheme.themeSource = patch.colorScheme === 'auto' ? 'system' : patch.colorScheme
-    }
-    if (patch.interfaceStyle === 'glass' || patch.interfaceStyle === 'classic') {
-      for (const win of BrowserWindow.getAllWindows()) {
-        if (process.platform === 'darwin') win.setVibrancy(patch.interfaceStyle === 'glass' ? 'under-window' : null)
-        win.webContents.send('appearance:interface-style', patch.interfaceStyle)
-      }
     }
   })
 

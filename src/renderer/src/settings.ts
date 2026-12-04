@@ -66,7 +66,7 @@ interface SettingsOpts {
 export function setupSettings(opts: SettingsOpts): { show: () => void; close: () => HTMLElement | null } {
   const backdrop = document.getElementById('settings-modal') as HTMLElement
   const workspacePathEl = document.getElementById('settings-workspace-path') as HTMLElement
-  const themeSelect = document.getElementById('settings-theme') as HTMLSelectElement
+  const followSystem = document.getElementById('settings-follow-system') as HTMLInputElement
   const fontSelect = document.getElementById('settings-font') as HTMLSelectElement
   const sizeSelect = document.getElementById('settings-size') as HTMLSelectElement | null
   const countingSelect = document.getElementById('settings-counting') as HTMLSelectElement | null
@@ -91,23 +91,6 @@ export function setupSettings(opts: SettingsOpts): { show: () => void; close: ()
   }
   let harnesses: HarnessRow[] = []
 
-  // Theme options
-  for (const group of [
-    ['System', THEMES.filter((t) => t.kind === 'system')],
-    ['Light', THEMES.filter((t) => t.kind === 'light')],
-    ['Dark', THEMES.filter((t) => t.kind === 'dark')]
-  ] as const) {
-    if (group[1].length === 0) continue
-    const og = document.createElement('optgroup')
-    og.label = group[0]
-    for (const t of group[1]) {
-      const opt = document.createElement('option')
-      opt.value = t.id
-      opt.textContent = t.label
-      og.appendChild(opt)
-    }
-    themeSelect.appendChild(og)
-  }
   fillFontSelect(fontSelect, 'default')
 
   // ---- tabs --------------------------------------------------------------
@@ -135,34 +118,27 @@ export function setupSettings(opts: SettingsOpts): { show: () => void; close: ()
     })
   }
 
-  // ---- theme preset grid -------------------------------------------------
+  // ---- theme carousel ----------------------------------------------------
   const presetHost = document.getElementById('settings-theme-presets')
   let appearanceSettings: {
     colorScheme: 'auto' | 'light' | 'dark'
     preferredDarkTheme: string
     preferredLightTheme: string
-    interfaceStyle: 'classic' | 'glass'
-    workspaceLayout: 'left' | 'right' | 'compact' | 'top'
-  } = { colorScheme: 'auto', preferredDarkTheme: 'octarineDark', preferredLightTheme: 'warmPaperLight', interfaceStyle: 'classic', workspaceLayout: 'left' }
-  function syncAppearanceCards(): void {
-    document.querySelectorAll<HTMLElement>('[data-scheme]').forEach((el) => el.classList.toggle('is-active', el.dataset.scheme === appearanceSettings.colorScheme))
-    document.querySelectorAll<HTMLElement>('[data-style]').forEach((el) => el.classList.toggle('is-active', el.dataset.style === appearanceSettings.interfaceStyle))
-    document.querySelectorAll<HTMLElement>('[data-layout-choice]').forEach((el) => el.classList.toggle('is-active', el.dataset.layoutChoice === appearanceSettings.workspaceLayout))
-    document.documentElement.dataset.interfaceStyle = appearanceSettings.interfaceStyle
-    document.documentElement.dataset.layout = appearanceSettings.workspaceLayout
-  }
+  } = { colorScheme: 'auto', preferredDarkTheme: 'octarineDark', preferredLightTheme: 'warmPaperLight' }
+  let selectedThemeId = 'octarineDark'
+  function syncAppearanceControls(): void { followSystem.checked = appearanceSettings.colorScheme === 'auto' }
   function paintPresets(): void {
     if (!presetHost) return
     presetHost.replaceChildren()
     for (const theme of THEMES.filter((item) => item.kind !== 'system')) {
       const card = document.createElement('button')
       card.type = 'button'
-      card.className = 'theme-preset' + (theme.id === themeSelect.value ? ' is-active' : '')
+      card.className = 'theme-preset' + (theme.id === selectedThemeId ? ' is-active' : '')
       const vars = theme.vars
       const preview = document.createElement('span')
       preview.className = 'theme-preview'
-      preview.style.setProperty('--preview-canvas', vars['--bg'] ?? '#141414')
-      preview.style.setProperty('--preview-sidebar', vars['--sidebar-bg'] ?? vars['--bg'] ?? '#141414')
+      preview.style.setProperty('--preview-canvas', vars['--bg-canvas'] ?? vars['--bg'] ?? '#141414')
+      preview.style.setProperty('--preview-sidebar', vars['--bg-sidebar'] ?? vars['--sidebar-bg'] ?? vars['--bg'] ?? '#141414')
       preview.style.setProperty('--preview-border', vars['--hairline'] ?? vars['--border'] ?? '#333')
       preview.style.setProperty('--preview-text', vars['--text'] ?? '#eee')
       preview.style.setProperty('--preview-accent', vars['--accent'] ?? '#d97742')
@@ -172,7 +148,9 @@ export function setupSettings(opts: SettingsOpts): { show: () => void; close: ()
       const typography = document.createElement('span')
       typography.className = 'theme-type-sample'
       typography.innerHTML = '<b>Aa</b><i></i>'
-      typography.style.color = vars['--text'] ?? '#eee'
+      const textPrimary = vars['--text'] ?? '#eee'
+      typography.style.color = textPrimary
+      typography.querySelector('b')!.style.color = textPrimary
       typography.querySelector('i')!.setAttribute('style', `background:${vars['--accent'] ?? '#d97742'}`)
       const swatches = document.createElement('span')
       swatches.className = 'theme-chevron-swatches'
@@ -191,7 +169,7 @@ export function setupSettings(opts: SettingsOpts): { show: () => void; close: ()
       badge.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.2 3 3 6-6.2"/></svg>'
       card.append(preview, typography, swatches, badge, label)
       card.addEventListener('click', () => {
-        themeSelect.value = theme.id
+        selectedThemeId = theme.id
         if (theme.kind === 'dark') {
           appearanceSettings.preferredDarkTheme = theme.id
           if (appearanceSettings.colorScheme === 'light') appearanceSettings.colorScheme = 'dark'
@@ -201,40 +179,41 @@ export function setupSettings(opts: SettingsOpts): { show: () => void; close: ()
         }
         opts.onColorSchemeChange(appearanceSettings.colorScheme)
         void window.api.setSettings('theme', theme.id)
-        void window.api.setAppearanceSettings(appearanceSettings)
+        void window.api.setAppearanceSettings({
+          colorScheme: appearanceSettings.colorScheme,
+          preferredDarkTheme: appearanceSettings.preferredDarkTheme,
+          preferredLightTheme: appearanceSettings.preferredLightTheme
+        })
         opts.onThemeChange(theme.id)
-        syncAppearanceCards()
         paintPresets()
       })
       presetHost.appendChild(card)
     }
   }
 
-  document.querySelectorAll<HTMLButtonElement>('[data-scheme]').forEach((button) => button.addEventListener('click', () => {
-    const scheme = button.dataset.scheme as 'auto' | 'light' | 'dark'
-    appearanceSettings.colorScheme = scheme
-    opts.onColorSchemeChange(scheme)
-    const themeId = scheme === 'light' ? appearanceSettings.preferredLightTheme : scheme === 'dark' ? appearanceSettings.preferredDarkTheme : (window.matchMedia('(prefers-color-scheme: dark)').matches ? appearanceSettings.preferredDarkTheme : appearanceSettings.preferredLightTheme)
-    themeSelect.value = themeId
-    void window.api.setSettings('theme', themeId)
-    void window.api.setAppearanceSettings({ colorScheme: scheme })
-    opts.onThemeChange(themeId)
-    syncAppearanceCards()
-    paintPresets()
-  }))
-  document.querySelectorAll<HTMLButtonElement>('[data-style]').forEach((button) => button.addEventListener('click', () => {
-    appearanceSettings.interfaceStyle = button.dataset.style as 'classic' | 'glass'
-    void window.api.setAppearanceSettings({ interfaceStyle: appearanceSettings.interfaceStyle })
-    syncAppearanceCards()
-  }))
-  document.querySelectorAll<HTMLButtonElement>('[data-layout-choice]').forEach((button) => button.addEventListener('click', () => {
-    appearanceSettings.workspaceLayout = button.dataset.layoutChoice as 'left' | 'right' | 'compact' | 'top'
-    void window.api.setAppearanceSettings({ workspaceLayout: appearanceSettings.workspaceLayout })
-    syncAppearanceCards()
-  }))
+  followSystem.addEventListener('change', () => {
+    appearanceSettings.colorScheme = followSystem.checked ? 'auto' : (THEMES.find((theme) => theme.id === selectedThemeId)?.kind === 'light' ? 'light' : 'dark')
+    opts.onColorSchemeChange(appearanceSettings.colorScheme)
+    void window.api.setAppearanceSettings({ colorScheme: appearanceSettings.colorScheme })
+    if (followSystem.checked) {
+      selectedThemeId = window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? appearanceSettings.preferredDarkTheme
+        : appearanceSettings.preferredLightTheme
+      void window.api.setSettings('theme', selectedThemeId)
+      opts.onThemeChange(selectedThemeId)
+      paintPresets()
+    }
+  })
   const presetScroller = presetHost as HTMLElement | null
   document.getElementById('theme-scroll-left')?.addEventListener('click', () => presetScroller?.scrollBy({ left: -360, behavior: 'smooth' }))
   document.getElementById('theme-scroll-right')?.addEventListener('click', () => presetScroller?.scrollBy({ left: 360, behavior: 'smooth' }))
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+    if (appearanceSettings.colorScheme !== 'auto') return
+    selectedThemeId = event.matches ? appearanceSettings.preferredDarkTheme : appearanceSettings.preferredLightTheme
+    void window.api.setSettings('theme', selectedThemeId)
+    opts.onThemeChange(selectedThemeId)
+    paintPresets()
+  })
 
   // ---- keybinds ----------------------------------------------------------
   const keybindHost = document.getElementById('settings-keybinds')
@@ -863,12 +842,6 @@ export function setupSettings(opts: SettingsOpts): { show: () => void; close: ()
     })()
   })
 
-  themeSelect.addEventListener('change', () => {
-    void window.api.setSettings('theme', themeSelect.value)
-    opts.onThemeChange(themeSelect.value)
-    paintPresets()
-  })
-
   fontSelect.addEventListener('change', () => {
     void window.api.setSettings('previewFont', resolveFontId(fontSelect.value))
     opts.onFontChange(fontSelect.value)
@@ -907,12 +880,10 @@ export function setupSettings(opts: SettingsOpts): { show: () => void; close: ()
     appearanceSettings = {
       colorScheme: appearance.colorScheme ?? 'auto',
       preferredDarkTheme: appearance.preferredDarkTheme ?? 'octarineDark',
-      preferredLightTheme: appearance.preferredLightTheme ?? 'warmPaperLight',
-      interfaceStyle: appearance.interfaceStyle ?? 'classic',
-      workspaceLayout: appearance.workspaceLayout ?? 'left'
+      preferredLightTheme: appearance.preferredLightTheme ?? 'warmPaperLight'
     }
-    themeSelect.value = ((all.theme as string) || appearanceSettings.preferredDarkTheme)
-    syncAppearanceCards()
+    selectedThemeId = (all.theme as string) || appearanceSettings.preferredDarkTheme
+    syncAppearanceControls()
     paintPresets()
     renderKeybinds()
     fillFontSelect(fontSelect, (await window.api.getSettings('previewFont')) as string | undefined)

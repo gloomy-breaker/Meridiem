@@ -672,41 +672,17 @@
           <div class="settings-pane" data-settings-pane="appearance">
             <header class="settings-pane-head">
               <h3>Appearance &amp; Themes</h3>
-              <p>Follow macOS or pick a calm preset. Every surface, modal and exam inherits these tokens.</p>
+              <p>Choose a palette for your workspace. Follow macOS to switch between your preferred light and dark themes.</p>
             </header>
             <section class="settings-group">
               <div class="settings-row">
                 <span id="settings-workspace-path" class="muted">No workspace</span>
                 <button id="settings-choose-workspace" class="btn small">Open…</button>
               </div>
-              <div class="settings-row">
-                <label for="settings-theme">Theme</label>
-                <select id="settings-theme"></select>
-              </div>
-              <div class="appearance-section">
-                <h4>Color scheme</h4>
-                <div class="appearance-cards scheme-cards" id="appearance-schemes">
-                  <button type="button" class="appearance-card" data-scheme="auto"><span class="mini-window scheme-auto"><i></i><b></b></span><span>Auto</span></button>
-                  <button type="button" class="appearance-card" data-scheme="light"><span class="mini-window scheme-light"><i></i><b></b></span><span>Light</span></button>
-                  <button type="button" class="appearance-card" data-scheme="dark"><span class="mini-window scheme-dark"><i></i><b></b></span><span>Dark</span></button>
-                </div>
-              </div>
-              <div class="appearance-section">
-                <h4>Interface style</h4>
-                <div class="appearance-cards style-cards" id="appearance-styles">
-                  <button type="button" class="appearance-card" data-style="classic"><span class="mini-window style-classic"><i></i><b></b></span><span>Classic</span></button>
-                  <button type="button" class="appearance-card" data-style="glass"><span class="mini-window style-glass"><i></i><b></b></span><span>Glass</span></button>
-                </div>
-              </div>
-              <div class="appearance-section">
-                <h4>Workspace layout</h4>
-                <div class="appearance-cards layout-cards" id="appearance-layouts">
-                  <button type="button" class="appearance-card" data-layout-choice="left"><span class="wireframe wire-left"><i></i><b></b></span><span>Left</span></button>
-                  <button type="button" class="appearance-card" data-layout-choice="right"><span class="wireframe wire-right"><i></i><b></b></span><span>Right</span></button>
-                  <button type="button" class="appearance-card" data-layout-choice="compact"><span class="wireframe wire-compact"><i></i><b></b></span><span>Compact</span></button>
-                  <button type="button" class="appearance-card" data-layout-choice="top"><span class="wireframe wire-top"><i></i><b></b></span><span>Top</span></button>
-                </div>
-              </div>
+              <label class="system-appearance-row" for="settings-follow-system">
+                <span>Follow macOS System Appearance</span>
+                <input id="settings-follow-system" type="checkbox" />
+              </label>
               <div class="appearance-section theme-carousel-section">
                 <div class="theme-carousel-heading"><h4>Built-in themes</h4><span>Rex-inspired palettes and Meridiem favorites</span></div>
                 <div id="settings-theme-presets" class="theme-carousel"></div>

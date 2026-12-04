@@ -15,13 +15,12 @@ you need to navigate.
 ## Appearance & Theme Customizer
 
 Settings (`⌘,`) → Appearance keeps the five Meridiem palettes and adds a
-horizontal catalog of Rex-inspired terminal palettes. Each card previews the
-sidebar, canvas, accent typography, and seven terminal-color swatches. The
-scheme cards remember separate preferred light and dark themes; Auto follows
-the operating-system appearance and updates the active palette when that
-setting changes. Interface style switches between solid Classic surfaces and
-Glass surfaces. Glass applies blur to chrome backgrounds only; document text,
-KaTeX, and read-only `.qz` exam content remain on opaque theme surfaces.
+horizontal theme carousel. Each card previews the sidebar, canvas, high
+contrast typography, accent color, and seven terminal-color swatches. The
+cards are the single theme selector and scroll horizontally with trackpad or
+arrow controls. A simple Follow macOS System Appearance toggle remembers
+separate preferred light and dark themes and updates the active palette when
+the operating-system appearance changes.
 
 The Rex installation available during implementation contained
 `SuperDesignTokens.bundle/Contents/Resources/themes.json`, not Ghostty theme
@@ -31,11 +30,6 @@ background, foreground, selection, and ANSI values. The other requested labels
 have stable local palette definitions pending a Rex release containing their
 source palettes. All theme tokens are converted into Meridiem's semantic
 surface, text, border, accent, and editor tokens.
-
-Workspace layouts are selected independently from the seven sidebar modes.
-Left is the default; Right docks the sidebar on the opposite edge, Compact
-reduces it to a narrow rail, and Top moves navigation into a horizontal strip.
-These choices do not change page content or `.qz` files.
 
 ## The brief
 
@@ -54,14 +48,13 @@ feel like paper and a good desk, not a dashboard:
 
 ## Aesthetic and palette
 
-The material rule is **warm paper, quiet glass, one hairline**. A surface is
+The material rule is **warm paper, solid chrome, one hairline**. A surface is
 either:
 
 - **Paper** — the document and reading surface. Opaque, full-bleed, no shadow,
   no rounded card.
-- **Chrome** — sidebar, tabs, toolbars, popovers, command palette. A slightly
-  lifted surface with a 1px hairline, generous padding, and a soft edge. No
-  heavy blur or stacked shadows; translucency is a hint, not a material.
+- **Chrome** — sidebar, tabs, toolbars, popovers, command palette. A solid,
+  slightly lifted surface with a 1px hairline, generous padding, and a soft edge.
 
 Avoid harsh `#000` / `#fff` contrast. Ink is a warm near-black; paper is a warm
 near-white. In dark mode, charcoal panels separate by luminance and a hairline,

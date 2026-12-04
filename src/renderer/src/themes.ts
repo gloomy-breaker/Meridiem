@@ -64,7 +64,6 @@ function paletteVars(p: Palette): Record<string, string> {
     '--control-text': isDark ? p.text : mixHex(p.text, p.panel, 0.12),
     '--field-bg': isDark ? mixHex(p.panel, p.text, 0.05) : mixHex(p.panel, p.bg, 0.5),
     '--field-line': isDark ? mixHex(p.border, p.text, 0.1) : mixHex(p.border, p.bg, 0.4),
-    '--glass': rgba(p.panel, isDark ? 0.86 : 0.9),
 
     // Text
     '--text': p.text,
@@ -361,7 +360,6 @@ function deriveTokens(v: Record<string, string>): Record<string, string> {
     '--border-strong': mixHex(border, text, 0.22),
     '--hairline': border,
     '--code-bg-elevated': codeBg,
-    '--glass': rgba(panel, isDark ? 0.82 : 0.84),
     '--control-bg': isDark ? mixHex(panel, text, 0.07) : mixHex(bg, panel, 0.62),
     '--control-hover': isDark ? mixHex(panel, text, 0.12) : mixHex(bg, panel, 0.82),
     '--control-text': isDark ? text : mixHex(text, panel, 0.12),

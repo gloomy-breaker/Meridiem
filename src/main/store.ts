@@ -57,8 +57,6 @@ export interface Settings {
   colorScheme: 'auto' | 'light' | 'dark'
   preferredDarkTheme: string
   preferredLightTheme: string
-  interfaceStyle: 'classic' | 'glass'
-  workspaceLayout: 'left' | 'right' | 'compact' | 'top'
   previewFont: string
   agentProvider: string
   agentModel: string
@@ -89,8 +87,6 @@ const DEFAULTS: Settings = {
   colorScheme: 'auto',
   preferredDarkTheme: 'octarineDark',
   preferredLightTheme: 'warmPaperLight',
-  interfaceStyle: 'classic',
-  workspaceLayout: 'left',
   previewFont: 'default',
   agentProvider: 'anthropic',
   agentModel: '',

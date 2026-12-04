@@ -4836,8 +4836,6 @@ async function init(): Promise<void> {
       ? preferredDarkTheme
       : (window.matchMedia('(prefers-color-scheme: dark)').matches ? preferredDarkTheme : preferredLightTheme)
   setTheme(savedTheme)
-  document.documentElement.dataset.interfaceStyle = setting<'classic' | 'glass'>('interfaceStyle', 'classic')
-  document.documentElement.dataset.layout = setting<'left' | 'right' | 'compact' | 'top'>('workspaceLayout', 'left')
   // "Follow macOS System" must follow live, not only at launch.
   window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener('change', () => {
     if (colorScheme === 'auto') setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? preferredDarkTheme : preferredLightTheme)
