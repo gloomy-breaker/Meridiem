@@ -140,7 +140,7 @@ export function setupSettings(opts: SettingsOpts): { show: () => void; close: ()
       preview.style.setProperty('--preview-canvas', vars['--bg-canvas'] ?? vars['--bg'] ?? '#141414')
       preview.style.setProperty('--preview-sidebar', vars['--bg-sidebar'] ?? vars['--sidebar-bg'] ?? vars['--bg'] ?? '#141414')
       preview.style.setProperty('--preview-border', vars['--hairline'] ?? vars['--border'] ?? '#333')
-      preview.style.setProperty('--preview-text', vars['--text'] ?? '#eee')
+      preview.style.setProperty('--preview-text', vars['--text-primary'] ?? vars['--text'] ?? '#eee')
       preview.style.setProperty('--preview-accent', vars['--accent'] ?? '#d97742')
       const side = document.createElement('i')
       const paper = document.createElement('b')
@@ -148,7 +148,7 @@ export function setupSettings(opts: SettingsOpts): { show: () => void; close: ()
       const typography = document.createElement('span')
       typography.className = 'theme-type-sample'
       typography.innerHTML = '<b>Aa</b><i></i>'
-      const textPrimary = vars['--text'] ?? '#eee'
+      const textPrimary = vars['--text-primary'] ?? vars['--text'] ?? '#eee'
       typography.style.color = textPrimary
       typography.querySelector('b')!.style.color = textPrimary
       typography.querySelector('i')!.setAttribute('style', `background:${vars['--accent'] ?? '#d97742'}`)

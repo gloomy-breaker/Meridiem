@@ -22,14 +22,14 @@ arrow controls. A simple Follow macOS System Appearance toggle remembers
 separate preferred light and dark themes and updates the active palette when
 the operating-system appearance changes.
 
-The Rex installation available during implementation contained
-`SuperDesignTokens.bundle/Contents/Resources/themes.json`, not Ghostty theme
-files. Its catalog did not include 15 of the requested names. Abyssal Trench,
-Cobalt Foundry, Midnight Tundra, and Petrol Lagoon use the exact bundled
-background, foreground, selection, and ANSI values. The other requested labels
-have stable local palette definitions pending a Rex release containing their
-source palettes. All theme tokens are converted into Meridiem's semantic
-surface, text, border, accent, and editor tokens.
+The five Meridiem palettes remain intact alongside the 22 Omarchy `quattro`
+presets: Tokyo Night, Catppuccin, Catppuccin Latte, Osaka Jade, Lumon, Miasma,
+Hackerman, Retro 82, Matte Black, Vantablack, Solitude, Ethereal, Last Horizon,
+Everforest, Gruvbox, Kanagawa, Nord, Ristretto, Rosé Pine, Flexoki Light,
+Lupine, and White. Their base colors and named hues come from the Omarchy
+`colors.toml` palettes; Meridiem derives calm sidebar and elevated surface steps
+and maps them into its semantic surface, text, border, accent, and editor
+tokens.
 
 ## The brief
 

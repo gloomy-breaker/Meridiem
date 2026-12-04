@@ -115,10 +115,8 @@ function paletteVars(p: Palette): Record<string, string> {
 /**
  * Octarine — the app's visual system.
  *
- * Follow the system, or pick one of five low-contrast presets. Structure comes
- * from neutral surfaces and one hairline; the single saturated colour is the
- * accent and it is reserved for things you can act on. Nothing is pure black or
- * pure white.
+ * The five Meridiem palettes stay deliberately calm. Omarchy quattro presets
+ * below add bolder terminal color signatures while sharing the same tokens.
  */
 export const THEMES: ThemeDef[] = [
   {
@@ -141,7 +139,8 @@ export const THEMES: ThemeDef[] = [
       code: '#201f1e',
       quote: '#1d1c1b',
       isDark: true
-    })
+    }),
+    swatches: ['#cf6f5c', '#d8a14a', '#7fa06a', '#6faeac', '#7f9cc4', '#b58ab5', '#d97742']
   },
   {
     id: 'warmPaperLight',
@@ -157,7 +156,8 @@ export const THEMES: ThemeDef[] = [
       code: '#efede6',
       quote: '#f4f1ea',
       isDark: false
-    })
+    }),
+    swatches: ['#b85442', '#b47d24', '#5c8a4c', '#438c88', '#627fa9', '#9772a0', '#c86432']
   },
   {
     id: 'midnightSlate',
@@ -173,7 +173,8 @@ export const THEMES: ThemeDef[] = [
       code: '#1b222b',
       quote: '#1a212a',
       isDark: true
-    })
+    }),
+    swatches: ['#cf6f5c', '#d8a14a', '#7fa06a', '#65abb5', '#7f9cc4', '#b58ab5', '#7f9cc4']
   },
   {
     id: 'sageMist',
@@ -189,7 +190,8 @@ export const THEMES: ThemeDef[] = [
       code: '#e9ede4',
       quote: '#f0f3ea',
       isDark: false
-    })
+    }),
+    swatches: ['#b85442', '#b47d24', '#5c8a4c', '#4b9188', '#6686ad', '#9974a2', '#6f8f63']
   },
   {
     id: 'solarizedWarmLight',
@@ -205,63 +207,66 @@ export const THEMES: ThemeDef[] = [
       code: '#f2ead8',
       quote: '#f6efdf',
       isDark: false
-    })
+    }),
+    swatches: ['#b85442', '#b47d24', '#5c8a4c', '#4f8f91', '#5f82a0', '#9b7593', '#b58900']
   }
 ]
 
-/** Rex-inspired terminal palettes. The four colors from the installed Rex
- * catalog are copied exactly; the requested labels absent from this Rex build
- * use the closest matching catalog palette as a stable local fallback. */
-const REX_PALETTES: Array<{ name: string; kind: 'dark' | 'light'; bg: string; fg: string; selection: string; ansi: string[]; accentIndex: number }> = [
-  { name: 'Merlin Dark', kind: 'dark', bg: '#111018', fg: '#e5e0ef', selection: '#302640', ansi: ['#1b1924','#e2778b','#91c78f','#e6c47c','#8caee8','#c398dc','#75caca','#c8c1d4','#625d70','#ef98aa','#a9d7a7','#f0d594','#a5c4f0','#d2afe8','#91dddd','#f0ebf7'], accentIndex: 5 },
-  { name: 'Merlin Light', kind: 'light', bg: '#f5f1f8', fg: '#30293b', selection: '#e3d9ed', ansi: ['#e9e2ef','#b5415d','#4f8054','#987027','#416d9c','#80529b','#347d80','#5d5267','#8c8494','#a42c4b','#3c7044','#866019','#315f91','#70428d','#286e72','#30293b'], accentIndex: 5 },
-  { name: 'Abyssal Trench', kind: 'dark', bg: '#06101a', fg: '#b8cdd9', selection: '#143349', ansi: ['#0e1c29','#e26a6a','#52c79a','#d4b25e','#4a90c9','#9179c9','#3fbdc9','#9db4c2','#47606f','#f18787','#74dcb2','#e6ca7f','#6dabdd','#ab95dc','#64d5df','#dcebf3'], accentIndex: 6 },
-  { name: 'Basalt Shale', kind: 'dark', bg: '#151719', fg: '#d1d2d0', selection: '#303437', ansi: ['#222527','#d77b72','#8eaa83','#cfb47b','#82a7c1','#a796b7','#7eaaa6','#b4b7b5','#575c5f','#e6958c','#a7bd9d','#ddc797','#9bb9d0','#baabc8','#98bab6','#e2e3e1'], accentIndex: 4 },
-  { name: 'Cathode 438', kind: 'dark', bg: '#071310', fg: '#b8e0c7', selection: '#17402d', ansi: ['#0d2119','#ff684a','#72e391','#e9d35b','#54b8a3','#ce86d6','#50d8df','#a6cdb2','#355846','#ff8970','#91f2aa','#f5e583','#74d8c1','#dda2e3','#76eaf0','#d8f1df'], accentIndex: 2 },
-  { name: 'Chalk', kind: 'light', bg: '#f7f6f1', fg: '#353431', selection: '#e6e3d8', ansi: ['#eae8df','#b94a48','#56804d','#98752a','#4f7390','#80638b','#4d827e','#686760','#98958a','#a63837','#456f40','#83651e','#416781','#71547e','#3e7773','#353431'], accentIndex: 4 },
-  { name: 'Cobalt Foundry', kind: 'dark', bg: '#10151c', fg: '#c2cedb', selection: '#1f3a5c', ansi: ['#1a2129','#e57373','#81b366','#d4a95f','#4f95e0','#9d85cf','#56b3c4','#a2b0be','#56626f','#ef8f8f','#9cc983','#e5c07e','#74aeec','#b5a0e0','#78cbda','#e2eaf2'], accentIndex: 4 },
-  { name: 'Desert Mirage', kind: 'light', bg: '#f4ead8', fg: '#493b2e', selection: '#e7d1ad', ansi: ['#eadcc3','#b84d3f','#617b45','#a77722','#4d718f','#956081','#3c7775','#74634e','#9b8668','#a83c32','#506b39','#946719','#3e6686','#854f73','#316d6b','#493b2e'], accentIndex: 3 },
-  { name: 'Midnight Tundra', kind: 'dark', bg: '#0e141b', fg: '#c9d4de', selection: '#24384a', ansi: ['#17202a','#d9707c','#7fb88a','#d8b174','#6da3cf','#a58cc7','#6fb5b8','#aebccb','#4f6272','#e88a95','#99cfa3','#e8c88f','#8abde4','#bda6dd','#8cced0','#e6eef5'], accentIndex: 4 },
-  { name: 'Misty Harbor', kind: 'light', bg: '#edf2f1', fg: '#334243', selection: '#d5e2e1', ansi: ['#dfe9e8','#b85356','#58866b','#a27b43','#4b7892','#846d98','#40827f','#627677','#829391','#a84247','#4b775e','#8e6b35','#416c87','#755e89','#347572','#334243'], accentIndex: 6 },
-  { name: 'Moss Canopy', kind: 'dark', bg: '#111812', fg: '#cad7c4', selection: '#2a3b2c', ansi: ['#1c271d','#d87668','#91bd77','#d0b15e','#7fa9a0','#aa8eb5','#5eaaa0','#aeb9a8','#536453','#e99383','#a7cf8e','#dfc47a','#99bdb5','#bda2c7','#7ac1b6','#e1e9dc'], accentIndex: 2 },
-  { name: 'Oatmeal Library', kind: 'light', bg: '#f2eadb', fg: '#453a2d', selection: '#e5d8c1', ansi: ['#e8dcc7','#ae5147','#657c4d','#a77e31','#58748a','#8d6884','#4e7e78','#776b58','#988a73','#a7473e','#566f42','#956f25','#496b82','#805b78','#42746e','#453a2d'], accentIndex: 3 },
-  { name: 'Petrol Lagoon', kind: 'dark', bg: '#0c1618', fg: '#c2d8d8', selection: '#17393d', ansi: ['#152325','#e0736e','#6cc48e','#d1b366','#5b9fc4','#9d8ccc','#3fc4b7','#a0b8b8','#4d6467','#ec8f88','#8adaa8','#e2c985','#7db8d8','#b5a7dd','#66d9cd','#dfeeee'], accentIndex: 6 },
-  { name: 'Phosphor', kind: 'dark', bg: '#07130d', fg: '#b7efc4', selection: '#143922', ansi: ['#0d2114','#ef665a','#52e879','#d7d958','#45bd78','#b18ade','#41d4ad','#a9cfb1','#365846','#f48b7e','#78f598','#e8e879','#6bd694','#c3a1e8','#68e7c0','#dcf5df'], accentIndex: 2 },
-  { name: 'Saffron Dusk', kind: 'dark', bg: '#1b1510', fg: '#ead7bd', selection: '#47301d', ansi: ['#292018','#e16d55','#a6b76b','#e8b64f','#c28b55','#bd7da2','#6ea9a2','#c8b69d','#665344','#ef8871','#b9c982','#f2c970','#d2a16b','#d19ab5','#84bcb4','#f2e5d2'], accentIndex: 3 },
-  { name: 'Solstice', kind: 'light', bg: '#f7f1e2', fg: '#403725', selection: '#eadbb8', ansi: ['#ece1c9','#b64e3d','#657b42','#aa791e','#527790','#936081','#438079','#76694e','#9b8967','#a93e32','#566e39','#986a17','#456c85','#835274','#36736e','#403725'], accentIndex: 3 },
-  { name: 'Velvet Nightfall', kind: 'dark', bg: '#17121c', fg: '#e0d3e8', selection: '#38263f', ansi: ['#241c2a','#e36f86','#8ebc85','#d9b36e','#859ee0','#c17ac8','#61b7ba','#bbaec2','#594d61','#ed8ba0','#a4ce9b','#e5c58b','#9bb0e8','#d194d7','#7ac9cb','#eee5f0'], accentIndex: 5 },
-  { name: 'Winter Fjord Dark', kind: 'dark', bg: '#0d151c', fg: '#d0dde5', selection: '#203849', ansi: ['#15212a','#d67579','#78b998','#d3b36f','#5f9fc9','#9a8cc1','#59b5bd','#aebfca','#4d6472','#e58c8f','#96cdaa','#e4c58a','#82b6d8','#b3a4d1','#75cbd0','#e9f0f4'], accentIndex: 4 },
-  { name: 'Wisteria Bay', kind: 'light', bg: '#f1edf5', fg: '#3e3548', selection: '#ded4e8', ansi: ['#e4ddec','#b85366','#678552','#a48138','#627ba2','#8c64a3','#4c8588','#766b7f','#978d9c','#a74459','#597846','#94742e','#536e96','#7e5796','#3c777b','#3e3548'], accentIndex: 5 }
-]
+/** Built-in Omarchy quattro palettes. The seven swatches are the named hues
+ * from each colors.toml (red, yellow, green, cyan, blue, magenta, accent). */
+const OMARCHY_PALETTES = [
+  { id: 'tokyoNight', name: 'Tokyo Night', kind: 'dark', bg: '#1a1b26', fg: '#c0caf5', accent: '#7aa2f7', selection: '#292e42', hues: ['#f7768e', '#e0af68', '#9ece6a', '#449dab', '#7aa2f7', '#ad8ee6'] },
+  { id: 'catppuccin', name: 'Catppuccin', kind: 'dark', bg: '#1e1e2e', fg: '#cdd6f4', accent: '#89b4fa', selection: '#45475a', hues: ['#f38ba8', '#f9e2af', '#a6e3a1', '#94e2d5', '#89b4fa', '#f5c2e7'] },
+  { id: 'catppuccinLatte', name: 'Catppuccin Latte', kind: 'light', bg: '#eff1f5', fg: '#4c4f69', accent: '#1e66f5', selection: '#ccd0da', hues: ['#d20f39', '#df8e1d', '#40a02b', '#179299', '#1e66f5', '#ea76cb'] },
+  { id: 'osakaJade', name: 'Osaka Jade', kind: 'dark', bg: '#111c18', fg: '#c1c497', accent: '#509475', selection: '#32473b', hues: ['#ff5345', '#459451', '#549e6a', '#2dd5b7', '#509475', '#d2689c'] },
+  { id: 'lumon', name: 'Lumon', kind: 'dark', bg: '#16242d', fg: '#d6e2ee', accent: '#8bc9eb', selection: '#243d56', hues: ['#4d86b0', '#6fa4c9', '#5e95bc', '#b4e4f6', '#6fb8e3', '#8bc9eb'] },
+  { id: 'miasma', name: 'Miasma', kind: 'dark', bg: '#222222', fg: '#c2c2b0', accent: '#78824b', selection: '#383838', hues: ['#685742', '#b36d43', '#5f875f', '#c9a554', '#78824b', '#bb7744'] },
+  { id: 'hackerman', name: 'Hackerman', kind: 'dark', bg: '#0b0c16', fg: '#ddf7ff', accent: '#82fb9c', selection: '#1f253a', hues: ['#50f872', '#50f7d4', '#4fe88f', '#7cf8f7', '#829dd4', '#86a7df'] },
+  { id: 'retro82', name: 'Retro 82', kind: 'dark', bg: '#05182e', fg: '#f4e6d2', accent: '#faa968', selection: '#134e5a', hues: ['#f85525', '#e97b3c', '#028391', '#8cbfb8', '#3f8f8a', '#3f8f8a'] },
+  { id: 'matteBlack', name: 'Matte Black', kind: 'dark', bg: '#121212', fg: '#eaeaea', accent: '#e68e0d', selection: '#2a2a2a', hues: ['#d35f5f', '#b91c1c', '#ffc107', '#bebebe', '#e68e0d', '#d35f5f'] },
+  { id: 'vantablack', name: 'Vantablack', kind: 'dark', bg: '#000000', fg: '#e5e5e5', accent: '#8d8d8d', selection: '#1a1a1a', hues: ['#a4a4a4', '#cecece', '#b6b6b6', '#b0b0b0', '#8d8d8d', '#9b9b9b'] },
+  { id: 'solitude', name: 'Solitude', kind: 'dark', bg: '#101315', fg: '#d8dee2', accent: '#798186', selection: '#343d41', hues: ['#565d60', '#d9dbdc', '#9fa5a9', '#707070', '#798186', '#aeaeae'] },
+  { id: 'ethereal', name: 'Ethereal', kind: 'dark', bg: '#060b1e', fg: '#e2e8f0', accent: '#7d82d9', selection: '#252e56', hues: ['#ed5b5a', '#e9bb4f', '#92a593', '#a3bfd1', '#7d82d9', '#c89dc1'] },
+  { id: 'lastHorizon', name: 'Last Horizon', kind: 'dark', bg: '#0c0b0c', fg: '#e8dedc', accent: '#b59790', selection: '#584e51', hues: ['#c38b7b', '#6b5e73', '#87a9b0', '#a5a0b6', '#b59790', '#c4d8e2'] },
+  { id: 'everforest', name: 'Everforest', kind: 'dark', bg: '#2d353b', fg: '#d3c6aa', accent: '#7fbbb3', selection: '#3d484d', hues: ['#e67e80', '#dbbc7f', '#a7c080', '#83c092', '#7fbbb3', '#d699b6'] },
+  { id: 'gruvbox', name: 'Gruvbox', kind: 'dark', bg: '#282828', fg: '#ebdbb2', accent: '#83a598', selection: '#504945', hues: ['#ea6962', '#d8a657', '#a9b665', '#89b482', '#7daea3', '#d3869b'] },
+  { id: 'kanagawa', name: 'Kanagawa', kind: 'dark', bg: '#1f1f28', fg: '#dcd7ba', accent: '#7e9cd8', selection: '#363646', hues: ['#c34043', '#c0a36e', '#76946a', '#6a9589', '#7e9cd8', '#957fb8'] },
+  { id: 'nord', name: 'Nord', kind: 'dark', bg: '#2e3440', fg: '#eceff4', accent: '#88c0d0', selection: '#434c5e', hues: ['#bf616a', '#ebcb8b', '#a3be8c', '#88c0d0', '#81a1c1', '#b48ead'] },
+  { id: 'ristretto', name: 'Ristretto', kind: 'dark', bg: '#2c2525', fg: '#e6d9db', accent: '#f38d70', selection: '#403e41', hues: ['#fd6883', '#f9cc6c', '#adda78', '#85dacc', '#f38d70', '#a8a9eb'] },
+  { id: 'rosePine', name: 'Rosé Pine', kind: 'light', bg: '#faf4ed', fg: '#575279', accent: '#56949f', selection: '#dfdad9', hues: ['#b4637a', '#ea9d34', '#286983', '#d7827e', '#56949f', '#907aa9'] },
+  { id: 'flexokiLight', name: 'Flexoki Light', kind: 'light', bg: '#fffcf0', fg: '#100f0f', accent: '#205ea6', selection: '#cecdc3', hues: ['#d14d41', '#d0a215', '#879a39', '#3aa99f', '#205ea6', '#ce5d97'] },
+  { id: 'lupine', name: 'Lupine', kind: 'light', bg: '#fafafa', fg: '#18181b', accent: '#3264eb', selection: '#d0d0d0', hues: ['#c900c4', '#026fde', '#4a2fd0', '#0c67de', '#3264eb', '#8a4ad7'] },
+  { id: 'white', name: 'White', kind: 'light', bg: '#ffffff', fg: '#000000', accent: '#6e6e6e', selection: '#c0c0c0', hues: ['#2a2a2a', '#4a4a4a', '#3a3a3a', '#3e3e3e', '#1a1a1a', '#2e2e2e'] }
+] as const
 
-function rexThemeVars(p: typeof REX_PALETTES[number]): { vars: Record<string, string>; swatches: string[] } {
-  const mix = (a: string, b: string, n: number): string => {
-    const x = a.slice(1).match(/../g)!.map((v) => parseInt(v, 16))
-    const y = b.slice(1).match(/../g)!.map((v) => parseInt(v, 16))
-    return `#${x.map((v, i) => Math.round(v + (y[i] - v) * n).toString(16).padStart(2, '0')).join('')}`
-  }
-  const accent = p.ansi[p.accentIndex]
-  const muted = mix(p.fg, p.bg, 0.45)
-  const panel = p.kind === 'dark' ? mix(p.bg, '#ffffff', 0.045) : mix(p.bg, p.fg, 0.035)
-  const border = p.kind === 'dark' ? mix(p.bg, p.fg, 0.16) : mix(p.bg, p.fg, 0.12)
-  const vars = paletteVars({ bg: p.bg, panel, text: p.fg, muted, accent, border, code: p.selection, quote: panel, isDark: p.kind === 'dark' })
+function omarchyThemeVars(p: typeof OMARCHY_PALETTES[number]): { vars: Record<string, string>; swatches: string[] } {
+  const dark = p.kind === 'dark'
+  const panel = dark ? mixHex(p.bg, p.fg, 0.045) : mixHex(p.bg, p.fg, 0.035)
+  const muted = mixHex(p.fg, p.bg, 0.45)
+  const border = dark ? mixHex(p.bg, p.fg, 0.16) : mixHex(p.bg, p.fg, 0.12)
+  const vars = paletteVars({ bg: p.bg, panel, text: p.fg, muted, accent: p.accent, border, code: p.selection, quote: panel, isDark: dark })
+  const sidebar = dark ? (p.bg === '#000000' ? mixHex(p.bg, p.fg, 0.04) : mixHex(p.bg, '#000000', 0.1)) : mixHex(p.bg, p.accent, 0.025)
+  vars['--bg'] = p.bg
   vars['--bg-canvas'] = p.bg
-  vars['--bg-sidebar'] = p.kind === 'dark' ? mix(p.bg, '#000000', 0.11) : mix(p.bg, accent, 0.025)
+  vars['--bg-sidebar'] = sidebar
   vars['--bg-elevated'] = p.selection
-  vars['--canvas'] = p.bg
+  vars['--text-primary'] = p.fg
+  vars['--text-muted'] = muted
+  vars['--panel-bg'] = p.bg
+  vars['--sidebar-bg'] = sidebar
+  vars['--agent-bg'] = sidebar
+  vars['--surface-elevated'] = p.selection
   vars['--paper'] = p.bg
   vars['--card-bg'] = p.bg
-  vars['--panel-bg'] = p.bg
-  vars['--surface-elevated'] = p.selection
+  vars['--canvas'] = p.bg
   vars['--elevated'] = p.selection
-  vars['--sidebar-bg'] = vars['--bg-sidebar']
-  return { vars, swatches: [p.ansi[1], p.ansi[3], p.ansi[2], p.ansi[6], p.ansi[4], p.ansi[5], accent] }
+  vars['--selection'] = p.selection
+  return { vars, swatches: [...p.hues, p.accent] }
 }
 
-for (const p of REX_PALETTES) {
-  const id = p.name.replace(/[^a-z0-9]+/gi, '').replace(/^./, (c) => c.toLowerCase())
-  const palette = rexThemeVars(p)
-  THEMES.push({ id, label: p.name, kind: p.kind, vars: palette.vars, swatches: palette.swatches })
+for (const p of OMARCHY_PALETTES) {
+  const palette = omarchyThemeVars(p)
+  THEMES.push({ id: p.id, label: p.name, kind: p.kind, vars: palette.vars, swatches: palette.swatches })
 }
 
 export const DEFAULT_THEME = 'octarineDark'
@@ -270,7 +275,16 @@ export type ResolvedTheme = ThemeDef & { kind: 'light' | 'dark' }
 
 /** Older ids stay readable so a saved theme never resets unexpectedly. */
 const LEGACY_IDS: Record<string, string> = {
-  octarineLight: 'warmPaperLight'
+  octarineLight: 'warmPaperLight',
+  // The replaced Rex presets still need a sensible palette when an older
+  // settings file opens after this catalog update.
+  merlinDark: 'octarineDark', abyssalTrench: 'octarineDark', basaltShale: 'octarineDark',
+  cathode438: 'octarineDark', cobaltFoundry: 'octarineDark', midnightTundra: 'octarineDark',
+  mossCanopy: 'octarineDark', petrolLagoon: 'octarineDark', phosphor: 'octarineDark',
+  saffronDusk: 'octarineDark', velvetNightfall: 'octarineDark', winterFjordDark: 'octarineDark',
+  merlinLight: 'warmPaperLight', chalk: 'warmPaperLight', desertMirage: 'warmPaperLight',
+  mistyHarbor: 'warmPaperLight', oatmealLibrary: 'warmPaperLight', solstice: 'warmPaperLight',
+  wisteriaBay: 'warmPaperLight'
 }
 
 export function getTheme(id: string): ThemeDef {
